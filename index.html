@@ -1742,6 +1742,7 @@
       let phase = 'deck';             // 'deck' | 'circle' | 'spread'
       let shuffleStyle = 'random';
       let lastUsedStyle = '';
+      let randomLockedStyle = ''; // random mode: style picked on first shuffle of the round, kept after
       let currentBackIndex = -1;
       let deck = [];
       let shuffleCount = 0;
@@ -1926,8 +1927,8 @@
 
       function pickActiveStyle() {
         if (shuffleStyle !== 'random') return shuffleStyle;
-        const pool = SHUFFLE_STYLES.filter(s => s !== lastUsedStyle);
-        return pool[randomInt(pool.length)];
+        if (!randomLockedStyle) randomLockedStyle = SHUFFLE_STYLES[randomInt(SHUFFLE_STYLES.length)];
+        return randomLockedStyle;
       }
 
       function updateShuffleLabel() {
@@ -2102,6 +2103,35 @@
         }
       }
 
+      // ================= SOUND FX (shuffle + card select) =================
+      const SFX = (() => {
+        const make = (src, vol) => {
+          const base = new Audio(src);
+          base.preload = 'auto';
+          base.volume = vol;
+          return (volScale = 1) => {
+            try {
+              const a = base.paused ? base : base.cloneNode();
+              a.volume = Math.min(1, vol * volScale);
+              a.currentTime = 0;
+              const pr = a.play();
+              if (pr && pr.catch) pr.catch(() => {});
+            } catch (_) {}
+          };
+        };
+        const shuffleSounds = {
+          overhand: make('assets/sounds/shuffle-overhand.wav', 0.8),
+          riffle: make('assets/sounds/shuffle-riffle.wav', 0.8),
+          vortex: make('assets/sounds/shuffle-vortex.wav', 0.8),
+          threepile: make('assets/sounds/shuffle-threepile.wav', 0.8)
+        };
+        return {
+          shuffle: (style) => (shuffleSounds[style] || shuffleSounds.riffle)(),
+          select: make('assets/sounds/select-tap.wav', 0.9),
+          flip: make('assets/sounds/flip.wav', 0.85)
+        };
+      })();
+
       function performOneShuffle() {
         if (isTransitioning) return;
         const applied = pickActiveStyle();
@@ -2112,6 +2142,7 @@
           shuffleCount++;
           updateShuffleLabel(applied);
           if (navigator.vibrate) { try { navigator.vibrate(7); } catch (_) {} }
+          SFX.shuffle(applied);
           playDeckShuffleAnim(applied);
           return;
         }
@@ -2131,6 +2162,7 @@
           shuffleCount++;
           updateShuffleLabel(applied);
           if (navigator.vibrate) { try { navigator.vibrate(7); } catch (_) {} }
+          SFX.shuffle(applied);
 
           if (ringStage.animate) {
             cancelRunningAnims();
@@ -2357,6 +2389,7 @@
         if (isTransitioning || pickedSlots.has(slot) || selectedCards.length >= mode) return;
         const wasZero = selectedCards.length === 0;
         pickedSlots.add(slot);
+        SFX.select();
         ringEls[slot].classList.remove('active');
         ringEls[slot].classList.add('picked');
 
@@ -2483,6 +2516,7 @@
             ], { duration: 680, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
           }
 
+          SFX.flip(fromWave ? 0.6 : 1);
           spawnGoldenBurst(btn, fromWave ? 1.0 : 1.25);
           setTimeout(() => btn.classList.remove('just-revealed'), 980);
         }
@@ -2847,6 +2881,7 @@
         revealedSet.clear();
         shuffleCount = 0;
         lastUsedStyle = '';
+        randomLockedStyle = '';
         deck = shuffleArray(CARDS.slice());
         spreadStage.innerHTML = '';
         fxLayer.innerHTML = '';
@@ -2909,6 +2944,7 @@
       styleChips.forEach(chip => {
         chip.addEventListener('click', () => {
           shuffleStyle = chip.dataset.style;
+          randomLockedStyle = '';
           styleChips.forEach(c => c.classList.toggle('active', c === chip));
         });
       });
