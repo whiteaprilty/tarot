@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="ibg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#1e2c4f"/>
+      <stop offset="100%" stop-color="#090e1c"/>
+    </radialGradient>
+    <linearGradient id="igd" gradientUnits="userSpaceOnUse" x1="76" y1="76" x2="436" y2="436">
+      <stop offset="0%" stop-color="#f9e6b2"/>
+      <stop offset="50%" stop-color="#d5b26e"/>
+      <stop offset="100%" stop-color="#a67e3a"/>
+    </linearGradient>
+    <mask id="iconMoon">
+      <rect x="222" y="222" width="68" height="68" fill="black"/>
+      <circle cx="256" cy="256" r="30" fill="white"/>
+      <circle cx="268" cy="256" r="25.80" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#ibg)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#igd)" stroke-width="5" stroke-dasharray="10 8" opacity="0.6"/>
+  <circle cx="256" cy="256" r="164" fill="none" stroke="url(#igd)" stroke-width="6"/>
+  <path d="M256 76 L276 236 L436 256 L276 276 L256 436 L236 276 L76 256 L236 236 Z" fill="url(#igd)"/>
+  <circle cx="256" cy="256" r="46" fill="#0d1426" stroke="url(#igd)" stroke-width="5"/>
+  <circle cx="256" cy="256" r="30" fill="url(#igd)" mask="url(#iconMoon)"/>
+</svg>
